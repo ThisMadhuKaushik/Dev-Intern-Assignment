@@ -206,4 +206,60 @@ export function QuickActionsScreen() {
     };
     expect(puckDataToJsxVolt(data, 'Bare')).not.toContain('Page');
   });
+  /**
+   * Regression cover for issue #3 — "Exported JSX will not compile".
+   *
+   * Fixtures do not all live in the same module: VOLT_CODEGEN.fixtures maps
+   * SAMPLE_TARIFF_NOTES to '../components/tariffs' while the rest come from
+   * '../components/data'. The generator used to emit a single import for every
+   * fixture, taking the module of whichever name sorted first, so any screen
+   * mixing the two produced an import that does not resolve.
+   *
+   * PricingTable with notes enabled is the minimal case that requests fixtures
+   * from two different modules.
+   */
+  const twoModuleFixtureScreen: Data = {
+    content: [
+      {
+        type: 'PricingTable',
+        props: { id: 'p1', showMember: true, idleFeePerMin: 0.4, notes: true },
+      },
+    ],
+    root: { props: {} },
+  };
+
+  it('emits one import per module when fixtures span several modules', () => {
+    const jsx = puckDataToJsxVolt(twoModuleFixtureScreen, 'Tariffs');
+
+    expect(jsx).toContain(
+      "import { SAMPLE_PRICE_BANDS } from '../components/data';",
+    );
+    expect(jsx).toContain(
+      "import { SAMPLE_TARIFF_NOTES } from '../components/tariffs';",
+    );
+    // The original defect: both names collapsed into one module's import.
+    expect(jsx).not.toContain('SAMPLE_PRICE_BANDS, SAMPLE_TARIFF_NOTES');
+  });
+
+  it('never imports a fixture from a module it does not belong to', () => {
+    const jsx = puckDataToJsxVolt(twoModuleFixtureScreen, 'Tariffs');
+    const imports = [
+      ...jsx.matchAll(/import \{ ([^}]+) \} from '([^']+)';/g),
+    ].map(([, names, source]) => ({
+      names: names.split(',').map((n) => n.trim()),
+      source,
+    }));
+
+    let checked = 0;
+    for (const { names, source } of imports) {
+      for (const name of names) {
+        const declared = VOLT_CODEGEN.fixtures[name];
+        if (!declared) continue; // component import, not a fixture
+        expect(source, `${name} imported from the wrong module`).toBe(declared);
+        checked++;
+      }
+    }
+    // Guard the guard: if no fixtures were seen this assertion proves nothing.
+    expect(checked).toBeGreaterThanOrEqual(2);
+  });
 });

@@ -164,12 +164,12 @@ export function Stack({
 export function Row({
   gap,
   align,
-  wrap,
+  wrap = false,
   children,
 }: {
   gap: number;
   align: 'start' | 'center' | 'end' | 'space-between';
-  wrap: boolean;
+  wrap?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -177,7 +177,8 @@ export function Row({
       style={{
         display: 'flex',
         alignItems: align === 'space-between' ? 'center' : align,
-        justifyContent: align === 'space-between' ? 'space-between' : undefined,
+        justifyContent:
+          align === 'space-between' ? 'space-between' : undefined,
         gap: `calc(${gap}px * var(--ev-scaling))`,
         flexWrap: wrap ? 'wrap' : 'nowrap',
       }}
