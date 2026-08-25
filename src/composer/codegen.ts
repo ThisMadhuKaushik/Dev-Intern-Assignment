@@ -167,12 +167,41 @@ export function puckDataToJsx(
     const hit = names.filter((n) => used.has(n)).sort();
     if (hit.length) imports.push(`import { ${hit.join(', ')} } from '${source}';`);
   }
-  const fixtureNames = [...ctx.fixtures].sort();
-  if (fixtureNames.length) {
-    imports.push(
-      `import { ${fixtureNames.join(', ')} } from '${pack.fixtures[fixtureNames[0]]}';`,
-    );
+  // const fixtureNames = [...ctx.fixtures].sort();
+  // if (fixtureNames.length) {
+  //   imports.push(
+  //     `import { ${fixtureNames.join(', ')} } from '${pack.fixtures[fixtureNames[0]]}';`,
+  //   );
+  // }
+
+// Fixtures are not all exported from the same module, so group them by their
+// declared source and emit one import per module.
+const byModule = new Map<string, string[]>();
+
+for (const name of [...ctx.fixtures].sort()) {
+  const source = pack.fixtures[name];
+
+  if (!source) {
+    throw new Error(`No fixture source for "${name}"`);
   }
+
+  const names = byModule.get(source);
+
+  if (names) {
+    names.push(name);
+  } else {
+    byModule.set(source, [name]);
+  }
+}
+
+for (const [source, names] of [...byModule].sort(([a], [b]) =>
+  a.localeCompare(b),
+)) {
+  imports.push(
+    `import { ${names.join(', ')} } from '${source}';`,
+  );
+}
+
 
   const body =
     nodes.length === 0
