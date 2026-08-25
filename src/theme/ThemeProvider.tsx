@@ -85,11 +85,11 @@ export function ThemeProvider({
   );
 
   const semantic = useMemo(() => buildSemantic(brand), [buildSemantic, brand]);
-  const layers = useMemo(
-    () => [globalTokens,semantic, ...extraLayers],
-    [globalTokens, semantic, extraLayers],
-  );
   
+  const layers = useMemo(
+      () => [globalTokens, semantic, ...extraLayers],
+      [globalTokens, semantic, extraLayers],
+    );
 
   const emitted = useMemo(
     () => mergeEmitted(...layers.map(emitLayer)),
