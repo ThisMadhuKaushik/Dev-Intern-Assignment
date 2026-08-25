@@ -161,32 +161,6 @@ export function Stack({
   );
 }
 
-// export function Row({
-//   gap,
-//   align,
-//   wrap,
-//   children,
-// }: {
-//   gap: number;
-//   align: 'start' | 'center' | 'end' | 'space-between';
-//   wrap: boolean;
-//   children?: React.ReactNode;
-// }) {
-//   return (
-//     <div
-//       style={{
-//         display: 'flex',
-//         alignItems: align === 'space-between' ? 'center' : align,
-//         justifyContent: align === 'space-between' ? 'space-between' : undefined,
-//         gap: `calc(${gap}px * var(--ev-scaling))`,
-//         flexWrap: wrap ? 'wrap' : 'nowrap',
-//       }}
-//     >
-//       {children}
-//     </div>
-//   );
-// }
-
 export function Row({
   gap,
   align,

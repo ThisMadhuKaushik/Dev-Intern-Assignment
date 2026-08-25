@@ -167,15 +167,6 @@ export function puckDataToJsx(
     const hit = names.filter((n) => used.has(n)).sort();
     if (hit.length) imports.push(`import { ${hit.join(', ')} } from '${source}';`);
   }
-  // const fixtureNames = [...ctx.fixtures].sort();
-  // if (fixtureNames.length) {
-  //   imports.push(
-  //     `import { ${fixtureNames.join(', ')} } from '${pack.fixtures[fixtureNames[0]]}';`,
-  //   );
-  // }
-
-// Fixtures are not all exported from the same module, so group them by their
-// declared source and emit one import per module.
 const byModule = new Map<string, string[]>();
 
 for (const name of [...ctx.fixtures].sort()) {
